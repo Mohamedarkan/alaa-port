@@ -1,7 +1,38 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import DallahPourSequence from './components/DallahPourSequence';
+import ShumagRollSequence from './components/ShumagRollSequence';
 import SwordScratchEffect from './components/SwordScratchEffect';
+import CastingFilmSection from './components/CastingFilmSection';
+import StaircaseAscentSection from './components/StaircaseAscentSection';
+import ElevatorRevealSection from './components/ElevatorRevealSection';
+import SolarMeridianSection from './components/SolarMeridianSection';
+import EditorialDossierSection from './components/EditorialDossierSection';
+
+export const MODEL_PROFILE = {
+  name: 'ALAA',
+  location: 'DIYALA, BAQUBAH',
+  hometown: 'BAQUBAH',
+  province: 'DIYALA, IRAQ',
+  height: '183 CM',
+  eyes: 'HAZEL — GREEN',
+  skinTone: 'WARM OLIVE',
+  hair: 'DARK CURLS',
+  interests: ['ARABIC COFFEE', 'MUSIC & SOUND', 'FITNESS', 'STYLE & HERITAGE'],
+  interestsLine: 'COFFEE · MUSIC · TRAINING · STYLE',
+  instagramHandle: '@iqe.8',
+  instagramUrl: 'https://www.instagram.com/iqe.8',
+  telegramHandle: '@alaawtf',
+  telegramUrl: 'https://t.me/alaawtf',
+  specs: [
+    { label: 'ORIGIN', value: 'DIYALA, BAQUBAH' },
+    { label: 'HEIGHT', value: '183 CM' },
+    { label: 'EYES', value: 'HAZEL — GREEN' },
+    { label: 'SKIN TONE', value: 'WARM OLIVE' },
+    { label: 'HAIR TYPE', value: 'DARK CURLS' },
+    { label: 'INTERESTS', value: 'COFFEE · MUSIC · GYM' },
+  ],
+};
 
 export const ARCHIVE_SEPARATORS = [
   {
@@ -141,8 +172,8 @@ export default function App() {
   const [phase, setPhase] = useState('void');
   const [isHoverWinking, setIsHoverWinking] = useState(false);
   const [isDallahPouring, setIsDallahPouring] = useState(false);
-  const [theme, setTheme] = useState('default'); // 'default' | 'coffee' | 'monochrome'
-  const [previousTheme, setPreviousTheme] = useState('default');
+  const [isShumagRolling, setIsShumagRolling] = useState(false);
+  const [theme, setTheme] = useState('default'); // 'default' | 'night' | 'desert'
   const navbarRef = useRef(null);
 
   // Synchronize unified theme to root and body attributes
@@ -175,6 +206,9 @@ export default function App() {
 
   return (
     <div className="portfolio-wrapper" data-theme={theme}>
+      {/* REAL PHOTOGRAPHY ATMOSPHERE BACKDROP (Starry Night Sky / Golden Desert Dunes) */}
+      <div className="theme-atmosphere-backdrop" aria-hidden="true" />
+
       {/* CONTINUOUS LOGO / AVATAR LAYER */}
       <motion.div
         className="avatar-container"
@@ -283,18 +317,13 @@ export default function App() {
                     
                     const handleInteraction = (e) => {
                       e.stopPropagation();
-                      if (isSword) return; // Completely non-interactive
+                      if (isSword) return;
                       if (isShmag) {
-                        if (theme === 'monochrome') {
-                          // Smoothly revert to previous theme ('coffee' or 'default')
-                          const restored = previousTheme === 'monochrome' ? 'default' : previousTheme;
-                          setTheme(restored);
-                        } else {
-                          setPreviousTheme(theme);
-                          setTheme('monochrome');
+                        if (!isShumagRolling && !isDallahPouring) {
+                          setIsShumagRolling(true);
                         }
                       } else if (isDallah) {
-                        if (!isDallahPouring) {
+                        if (!isDallahPouring && !isShumagRolling) {
                           setIsDallahPouring(true);
                         }
                       }
@@ -308,7 +337,7 @@ export default function App() {
                           onClick={handleInteraction}
                           role={(isShmag || isDallah) ? 'button' : undefined}
                           tabIndex={(isShmag || isDallah) ? 0 : undefined}
-                          aria-label={isShmag ? 'Toggle Monochrome Theme' : isDallah ? 'Pour Dallah Coffee' : artifact.titleEn}
+                          aria-label={isShmag ? 'Roll Shumag Desert Theme' : isDallah ? 'Pour Dallah Night Theme' : artifact.titleEn}
                           style={{
                             transform: transform.cssTransform || `translateY(${transform.translateY}) rotate(${transform.rotate}) scale(${transform.scale})`,
                             zIndex: transform.zIndex || 1,
@@ -336,28 +365,58 @@ export default function App() {
         <main className="main-content">
           {/* CENTERED HERO SECTION - CLEAN & BOLD */}
           <section className="hero-section" id="hero">
+            <span className="hero-tag">DIYALA · BAQUBAH</span>
             <h1 className="hero-title">ALAA</h1>
           </section>
+
+          {/* 01: MOTION */}
+          <CastingFilmSection profile={MODEL_PROFILE} />
+
+          {/* 02: STAIRWELL */}
+          <StaircaseAscentSection profile={MODEL_PROFILE} />
+
+          {/* 03: ARRIVAL */}
+          <ElevatorRevealSection profile={MODEL_PROFILE} />
+
+          {/* 04: DUSK */}
+          <SolarMeridianSection profile={MODEL_PROFILE} />
+
+          {/* 05: PROFILE & CONTACT */}
+          <EditorialDossierSection profile={MODEL_PROFILE} />
         </main>
 
         {/* Minimal Clean Footer */}
         <footer className="clean-minimal-footer">
           <div className="footer-line">
-            <span>ALAA</span>
+            <span>ALAA · DIYALA, BAQUBAH</span>
+            <div className="footer-inline-links">
+              <a href={MODEL_PROFILE.instagramUrl} target="_blank" rel="noopener noreferrer">
+                IG {MODEL_PROFILE.instagramHandle}
+              </a>
+              <span>/</span>
+              <a href={MODEL_PROFILE.telegramUrl} target="_blank" rel="noopener noreferrer">
+                TG {MODEL_PROFILE.telegramHandle}
+              </a>
+            </div>
             <span>MMXXVI</span>
           </div>
         </footer>
       </motion.div>
 
-      {/* CINEMATIC DALLAH COFFEE POUR OVERLAY */}
+      {/* FLUID DALLAH COFFEE POUR -> STARRY NIGHT THEME */}
       <DallahPourSequence
         isActive={isDallahPouring}
         onComplete={() => setIsDallahPouring(false)}
         currentTheme={theme}
-        onThemeChange={(newTheme) => {
-          setPreviousTheme(theme === 'monochrome' ? 'default' : theme);
-          setTheme(newTheme);
-        }}
+        onThemeChange={(newTheme) => setTheme(newTheme)}
+      />
+
+      {/* UNROLLING WOVEN SHUMAG CLOTH WIPE -> GOLDEN DESERT THEME */}
+      <ShumagRollSequence
+        isActive={isShumagRolling}
+        onComplete={() => setIsShumagRolling(false)}
+        currentTheme={theme}
+        onThemeChange={(newTheme) => setTheme(newTheme)}
       />
     </div>
   );

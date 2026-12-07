@@ -19,13 +19,13 @@
 html, body, #root {
   margin: 0;
   padding: 0;
-  background-color: #F5F4F0 !important;
+  background-color: var(--bg-fallback, #F5F4F0);
   color: var(--ink);
   font-family: var(--font-serif);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-  transition: filter 0.4s ease;
+  overflow-x: clip;
+  transition: color 0.45s ease, background-color 0.45s ease;
 }
 
 /* ==========================================================================
@@ -34,7 +34,20 @@ html, body, #root {
 .portfolio-wrapper {
   min-height: 100vh;
   position: relative;
-  background-color: #F5F4F0 !important;
+  background-color: transparent;
+}
+
+/* Full-bleed real photography backdrop for Night & Desert themes */
+.theme-atmosphere-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #F5F4F0;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  transition: opacity 0.65s ease, background-color 0.5s ease;
 }
 
 .avatar-container {
@@ -53,13 +66,15 @@ html, body, #root {
   display: flex;
   flex-direction: column;
   position: relative;
+  z-index: 2;
 }
 
 /* ==========================================================================
    NAVBAR
    ========================================================================== */
 .navbar-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   height: 85px;
   overflow: hidden;
   display: flex;
@@ -68,7 +83,7 @@ html, body, #root {
   padding: 0 2.5rem;
   background-color: var(--paper) !important;
   border-bottom: 2px solid var(--ink);
-  z-index: 50;
+  z-index: 80;
 }
 
 .avatar-placeholder {
@@ -228,8 +243,8 @@ html, body, #root {
   align-items: center;
   width: max-content;
   will-change: transform;
-  /* Continuously glides horizontally from Right to Left at accelerated speed */
-  animation: editorial-strip-flow 42s linear infinite;
+  /* Continuously glides horizontally from Right to Left */
+  animation: editorial-strip-flow 28s linear infinite;
 }
 
 .strip-motion-track:hover {
@@ -258,8 +273,8 @@ html, body, #root {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  /* Generous horizontal spacing of 120vw between consecutive items */
-  margin: 0 60vw;
+  /* Balanced spacing so Dallah & Shumag stay within easy reach */
+  margin: 0 16vw;
   position: relative;
   pointer-events: auto;
   border: none !important;
@@ -714,7 +729,7 @@ html, body, #root {
 }
 
 /* ==========================================================================
-   CINEMATIC DALLAH COFFEE POUR OVERLAY SEQUENCE
+   REALISTIC FLUID DALLAH COFFEE POUR -> STARRY NIGHT THEME
    ========================================================================== */
 .dallah-cinematic-overlay {
   position: fixed;
@@ -725,40 +740,55 @@ html, body, #root {
   user-select: none;
 }
 
-/* Phase 1 & 2: Fixed High-Resolution Dallah Hero Clone */
+.dallah-stage-backdrop {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, rgba(18, 10, 5, 0.25) 0%, rgba(8, 5, 3, 0.58) 100%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  z-index: 999;
+}
+
+.stage-breakout .dallah-stage-backdrop,
+.stage-pour .dallah-stage-backdrop,
+.stage-fill .dallah-stage-backdrop {
+  opacity: 1;
+}
+
+.stage-reveal .dallah-stage-backdrop {
+  opacity: 0;
+}
+
 .dallah-hero-clone {
   position: fixed;
-  top: 32%;
+  top: 28%;
   left: 50%;
-  width: 360px;
-  height: 360px;
+  width: 340px;
+  height: 340px;
   transform: translate(-50%, -50%) rotate(0deg) scale(0.35);
   transform-origin: center center;
   opacity: 0;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
-  z-index: 1002;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  z-index: 1004;
   pointer-events: none;
 }
 
-/* Phase 1: Breakout & Center */
 .stage-breakout .dallah-hero-clone {
   opacity: 1;
   transform: translate(-50%, -50%) rotate(0deg) scale(1);
 }
 
-/* Phase 2: The Tip (35deg forward tilt dipping the right spout downward) */
 .stage-pour .dallah-hero-clone,
 .stage-fill .dallah-hero-clone {
   opacity: 1;
-  transform: translate(-50%, -50%) rotate(35deg) scale(1);
-  transition: transform 0.45s cubic-bezier(0.34, 1.25, 0.64, 1);
+  transform: translate(-50%, -50%) rotate(36deg) scale(1);
+  transition: transform 0.48s cubic-bezier(0.34, 1.18, 0.64, 1);
 }
 
-/* Phase 4: Fade Out Dallah */
 .stage-reveal .dallah-hero-clone {
   opacity: 0;
-  transform: translate(-50%, -50%) rotate(35deg) scale(0.96);
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transform: translate(-50%, -50%) rotate(28deg) scale(0.94);
+  transition: opacity 0.42s ease, transform 0.42s ease;
 }
 
 .dallah-hero-img {
@@ -766,65 +796,244 @@ html, body, #root {
   height: 100%;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.4)) drop-shadow(0 6px 15px rgba(0, 0, 0, 0.25));
+  filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.55)) drop-shadow(0 6px 16px rgba(212, 160, 86, 0.28));
 }
 
-/* Phase 2: Espresso Stream originating directly from outermost tip of spout */
-.dallah-espresso-stream {
+/* Parabolic Fluid Qahwa Stream anchored directly at the tilted beak tip */
+.dallah-fluid-stream-anchor {
   position: fixed;
-  left: calc(50% + 103px);
-  top: calc(32% + 18px);
-  width: 8px;
-  height: 0;
-  background: linear-gradient(to right, #120904, #2A160A 35%, #4C2B15 65%, #1E120A);
-  box-shadow: 0 0 12px rgba(30, 18, 10, 0.7), 0 0 3px rgba(214, 162, 112, 0.4);
-  border-radius: 4px;
-  z-index: 1003; /* Positioned directly in front of the spout opening */
-  opacity: 0;
-  transform-origin: top center;
+  left: calc(50% + 86px);
+  top: calc(28% + 16px);
+  width: 150px;
+  height: calc(100vh - 24%);
+  z-index: 1003;
   pointer-events: none;
-  transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
-}
-
-.stage-pour .dallah-espresso-stream,
-.stage-fill .dallah-espresso-stream {
-  opacity: 1;
-  height: calc(100vh - (32% + 18px));
-}
-
-.stage-reveal .dallah-espresso-stream {
   opacity: 0;
-  transition: opacity 0.25s ease;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.48s cubic-bezier(0.32, 0, 0.2, 1), opacity 0.22s ease;
 }
 
-/* Phase 3 & 4: Rising Fill & Smooth Reveal */
-.dallah-rising-fill {
+.stage-pour .dallah-fluid-stream-anchor,
+.stage-fill .dallah-fluid-stream-anchor {
+  opacity: 1;
+  clip-path: inset(0 0 0% 0);
+}
+
+.stage-reveal .dallah-fluid-stream-anchor {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.dallah-fluid-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+  filter: drop-shadow(0 0 12px rgba(196, 128, 52, 0.35));
+}
+
+.steam-wisp {
+  animation: steam-float 1.8s ease-in-out infinite alternate;
+}
+.steam-wisp.wisp-2 {
+  animation-delay: 0.45s;
+}
+
+@keyframes steam-float {
+  0% { transform: translateY(6px) translateX(-3px); opacity: 0.22; }
+  100% { transform: translateY(-14px) translateX(6px); opacity: 0.52; }
+}
+
+.q-drop {
+  animation: qahwa-drop-fall 0.65s linear infinite;
+}
+.q-drop.d2 { animation-delay: 0.18s; }
+.q-drop.d3 { animation-delay: 0.34s; }
+.q-drop.d4 { animation-delay: 0.48s; }
+
+@keyframes qahwa-drop-fall {
+  0% { transform: translateY(-28px); opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { transform: translateY(65px); opacity: 0; }
+}
+
+/* Rising Sloshing Wave Tide */
+.dallah-rising-tide {
   position: fixed;
-  bottom: 0;
   left: 0;
+  bottom: 0;
   width: 100vw;
   height: 0vh;
-  background-color: #1E120A;
-  z-index: 1000;
+  z-index: 1002;
   pointer-events: none;
-  transition: height 0.95s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.6s ease;
-  box-shadow: 0 -12px 35px rgba(30, 18, 10, 0.85);
-  border-top: 3px solid rgba(197, 155, 99, 0.65);
+  transition: height 1.12s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
 }
 
-.stage-fill .dallah-rising-fill {
-  height: 100vh;
+.stage-fill .dallah-rising-tide {
+  height: 108vh;
   opacity: 1;
 }
 
-.stage-reveal .dallah-rising-fill {
-  height: 100vh;
+.stage-reveal .dallah-rising-tide {
+  height: 108vh;
   opacity: 0;
-  transition: opacity 0.6s ease;
+}
+
+.dallah-wave-crest-wrap {
+  position: absolute;
+  top: -68px;
+  left: 0;
+  width: 200vw;
+  height: 72px;
+  overflow: hidden;
+}
+
+.dallah-wave-svg {
+  position: absolute;
+  inset: 0;
+  width: 200vw;
+  height: 100%;
+}
+
+.back-crema-wave {
+  animation: wave-glide 2.8s linear infinite reverse;
+}
+
+.front-espresso-wave {
+  animation: wave-glide 1.9s linear infinite;
+}
+
+@keyframes wave-glide {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.dallah-liquid-body {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, #170C07 0%, #0D0B14 55%, #070A14 100%);
 }
 
 /* ==========================================================================
-   UNIFIED THEME SYSTEM (DEFAULT | COFFEE | MONOCHROME)
+   UNROLLING WOVEN SHUMAG CLOTH WIPE -> GOLDEN DESERT THEME
+   ========================================================================== */
+.shumag-roll-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1005;
+  pointer-events: all;
+  overflow: hidden;
+  user-select: none;
+}
+
+.shumag-cloth-curtain {
+  position: fixed;
+  top: -4vh;
+  bottom: -4vh;
+  left: 0;
+  width: 106vw;
+  transform: translate3d(-104%, 0, 0);
+  will-change: transform, opacity;
+  box-shadow: 28px 0 65px rgba(0, 0, 0, 0.55);
+}
+
+.shumag-roll-overlay.stage-roll .shumag-cloth-curtain {
+  animation: shumag-unroll-across 1.02s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.shumag-roll-overlay.stage-hold .shumag-cloth-curtain {
+  transform: translate3d(0%, 0, 0);
+}
+
+.shumag-roll-overlay.stage-lift .shumag-cloth-curtain {
+  transform: translate3d(0%, 0, 0);
+  animation: shumag-breeze-dissolve 0.74s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes shumag-unroll-across {
+  0% {
+    transform: translate3d(-104%, 0, 0) skewY(-1.5deg);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0) skewY(0deg);
+  }
+}
+
+@keyframes shumag-breeze-dissolve {
+  0% {
+    transform: translate3d(0%, 0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(12%, -8%, 0) scale(1.06);
+    opacity: 0;
+  }
+}
+
+.shumag-fabric-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Tactile diagonal fabric wave shading across the unrolling cloth */
+.shumag-cloth-folds {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    102deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0.11) 90px,
+    rgba(255, 250, 240, 0.14) 170px,
+    rgba(0, 0, 0, 0) 260px
+  );
+  pointer-events: none;
+}
+
+/* 3D Cylindrical Rolled Shumag Tube at Leading Right Edge */
+.shumag-leading-cylinder {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -34px;
+  width: 68px;
+  background:
+    linear-gradient(
+      to right,
+      rgba(18, 14, 12, 0.65) 0%,
+      rgba(244, 239, 230, 0.96) 28%,
+      #FFFFFF 46%,
+      rgba(210, 200, 185, 0.95) 72%,
+      rgba(24, 18, 15, 0.88) 100%
+    );
+  border-left: 2px solid #1B1614;
+  border-right: 3px solid #1B1614;
+  box-shadow: -14px 0 28px rgba(0, 0, 0, 0.36), 24px 0 48px rgba(0, 0, 0, 0.55);
+}
+
+/* Swaying Knotted Cotton Fringe Tassels along the Leading Roll */
+.shumag-tassel-fringe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -22px;
+  width: 22px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #F4EFE6 0px,
+    #F4EFE6 5px,
+    #1B1614 5px,
+    #1B1614 8px,
+    transparent 8px,
+    transparent 18px
+  );
+  filter: drop-shadow(4px 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+/* ==========================================================================
+   UNIFIED THEME SYSTEM (DEFAULT | NIGHT [DALLAH] | DESERT [SHUMAG])
    ========================================================================== */
 
 /* 1. Default Museum Paper Theme */
@@ -832,57 +1041,1235 @@ html, body, #root {
 body[data-theme="default"] {
   --ink: #000000;
   --paper: #F5F4F0;
+  --bg-fallback: #F5F4F0;
 }
 
-/* 2. Coffee Theme (Warm Roasted Editorial) */
-[data-theme="coffee"],
-body[data-theme="coffee"] {
-  --ink: #26140B;
-  --paper: #EFE4D6;
-  --coffee-brass: #C59B63;
+[data-theme="default"] .theme-atmosphere-backdrop {
+  background-image: none;
+  background-color: #F5F4F0;
 }
 
-[data-theme="coffee"] html,
-[data-theme="coffee"] body,
-[data-theme="coffee"] #root,
-[data-theme="coffee"] .portfolio-wrapper {
-  background-color: #EFE4D6 !important;
-  color: #26140B !important;
+/* 2. Starry Night Theme (Triggered by Dallah Coffee Pour — Real Milky Way Photo) */
+[data-theme="night"],
+body[data-theme="night"] {
+  --ink: #F2ECE1;
+  --paper: #0C1120;
+  --bg-fallback: #070A14;
 }
 
-[data-theme="coffee"] .navbar-header {
-  background-color: #EFE4D6 !important;
-  border-bottom: 2px solid #26140B !important;
+[data-theme="night"] .theme-atmosphere-backdrop {
+  background-color: #070A14;
+  background-image:
+    linear-gradient(to bottom, rgba(6, 9, 18, 0.52) 0%, rgba(8, 12, 24, 0.68) 55%, rgba(6, 9, 18, 0.82) 100%),
+    url('/themes/night-sky.jpg');
 }
 
-[data-theme="coffee"] .hero-title {
-  color: #26140B !important;
+[data-theme="night"] .navbar-header {
+  background-color: rgba(9, 13, 24, 0.82) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid rgba(242, 236, 225, 0.65) !important;
 }
 
-[data-theme="coffee"] .nav-brand-title,
-[data-theme="coffee"] .nav-links a,
-[data-theme="coffee"] .hero-tag,
-[data-theme="coffee"] .clean-minimal-footer,
-[data-theme="coffee"] .clean-minimal-footer .footer-line {
-  color: #26140B !important;
-  border-color: #26140B !important;
+/* Invert black-ink emblem & monochrome ribbon icons so they glow in moonlight */
+[data-theme="night"] .avatar-svg {
+  filter: invert(0.94) sepia(0.1);
 }
 
-[data-theme="coffee"] .pop-out-shader {
-  filter: drop-shadow(0 20px 35px rgba(38, 20, 11, 0.12)) drop-shadow(0 8px 16px rgba(38, 20, 11, 0.08));
+[data-theme="night"] .specimen-plate-container:not(.interest-dallah) .specimen-graphic-svg {
+  filter: invert(0.92) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6));
 }
 
-/* 3. Monochrome Theme: Complete de-saturation without breaking CSS variable inheritance or fixed positioning */
-html[data-theme="monochrome"] {
-  filter: grayscale(100%) contrast(1.04);
+[data-theme="night"] .casting-monolith-frame,
+[data-theme="night"] .solar-3d-stage,
+[data-theme="night"] .dossier-mirror-card,
+[data-theme="night"] .dossier-macro-card,
+[data-theme="night"] .wall-call-box {
+  background-color: rgba(11, 16, 30, 0.82);
+  backdrop-filter: blur(10px);
+  box-shadow: 12px 12px 0px rgba(212, 175, 106, 0.25);
 }
 
-[data-theme="monochrome"],
-body[data-theme="monochrome"] {
-  --ink: #000000;
-  --paper: #F5F4F0;
+/* 3. Golden Arabian Desert Theme (Triggered by Unrolling Shumag — Real Sand Dunes Photo) */
+[data-theme="desert"],
+body[data-theme="desert"] {
+  --ink: #2B150A;
+  --paper: #F2E2CC;
+  --bg-fallback: #E8CFAF;
 }
 
-[data-theme="monochrome"] .navbar-header {
-  border-bottom: 2px solid #000000 !important;
+[data-theme="desert"] .theme-atmosphere-backdrop {
+  background-color: #E8CFAF;
+  background-image:
+    linear-gradient(to bottom, rgba(246, 231, 209, 0.62) 0%, rgba(235, 205, 172, 0.68) 55%, rgba(224, 188, 150, 0.76) 100%),
+    url('/themes/desert-dunes.jpg');
+}
+
+[data-theme="desert"] .navbar-header {
+  background-color: rgba(244, 228, 206, 0.86) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid #2B150A !important;
+}
+
+[data-theme="desert"] .casting-monolith-frame,
+[data-theme="desert"] .solar-3d-stage,
+[data-theme="desert"] .dossier-mirror-card,
+[data-theme="desert"] .dossier-macro-card,
+[data-theme="desert"] .wall-call-box {
+  background-color: rgba(246, 232, 212, 0.86);
+  backdrop-filter: blur(8px);
+  box-shadow: 12px 12px 0px rgba(43, 21, 10, 0.82);
+}
+
+.interests-clean-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+/* ==========================================================================
+   ARCHITECTURAL SCROLLYTELLING MONUMENT (FLOORS 01 — 05)
+   ========================================================================== */
+
+.plumb-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: -2.5rem auto 3rem auto;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--ink);
+}
+
+.plumb-node {
+  padding-bottom: 0.5rem;
+}
+
+.plumb-line {
+  width: 1.5px;
+  height: 76px;
+  background-color: var(--ink);
+}
+
+.plumb-crosshair {
+  padding-top: 0.4rem;
+  font-size: 13px;
+}
+
+.arch-chapter {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 3.5rem 2.5rem 5.5rem 2.5rem;
+  position: relative;
+}
+
+.chapter-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 0.75rem 0;
+  margin-bottom: 2.75rem;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.chapter-meta-bar.sticky-meta {
+  max-width: 1360px;
+  width: 100%;
+  margin: 0 auto 1.25rem auto;
+}
+
+.meta-left,
+.meta-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.meta-divider {
+  opacity: 0.45;
+}
+
+.meta-arabic {
+  font-family: var(--font-arabic);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.marg-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  opacity: 0.62;
+  margin-bottom: 0.3rem;
+  text-transform: uppercase;
+}
+
+.marg-val {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+.reg-mark {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+  pointer-events: none;
+  z-index: 6;
+}
+.reg-mark.tl { top: 8px; left: 10px; }
+.reg-mark.tr { top: 8px; right: 10px; }
+.reg-mark.bl { bottom: 8px; left: 10px; }
+.reg-mark.br { bottom: 8px; right: 10px; }
+
+/* --------------------------------------------------------------------------
+   FLOOR 01: CASTING FILM MONOLITH
+   -------------------------------------------------------------------------- */
+.casting-stage-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+.casting-marginalia {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 260px;
+}
+
+.casting-marginalia.right-notes {
+  justify-self: end;
+  text-align: right;
+}
+
+.marginalia-block.align-end {
+  text-align: right;
+}
+
+.marginalia-rule {
+  width: 48px;
+  height: 1.5px;
+  background-color: var(--ink);
+}
+
+.marg-editorial-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.75;
+  letter-spacing: 0.04em;
+  margin: 0;
+  opacity: 0.82;
+}
+
+.scroll-cue-vertical {
+  margin-top: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.casting-monolith-wrap {
+  will-change: transform;
+}
+
+.casting-monolith-frame {
+  position: relative;
+  width: min(390px, 84vw);
+  border: 2px solid var(--ink);
+  background-color: var(--paper);
+  padding: 2rem 1.5rem;
+  cursor: pointer;
+  box-shadow: 14px 14px 0px var(--ink);
+  transition: box-shadow 0.25s ease;
+}
+
+.casting-monolith-frame:hover {
+  box-shadow: 18px 18px 0px var(--ink);
+}
+
+.film-hud-top,
+.film-hud-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+}
+
+.film-hud-top {
+  margin-bottom: 0.65rem;
+}
+
+.film-hud-bottom {
+  margin-top: 0.65rem;
+}
+
+.casting-video-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background-color: #111;
+}
+
+.casting-video-el {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.film-sightline-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #FFFFFF;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+/* --------------------------------------------------------------------------
+   FLOOR 02: 3D PERSPECTIVE SVG STAIRCASE ASCENT
+   -------------------------------------------------------------------------- */
+.staircase-scroll-track {
+  position: relative;
+  height: 235vh;
+  width: 100%;
+}
+
+.staircase-sticky-stage {
+  position: sticky;
+  top: 85px;
+  height: calc(100vh - 85px);
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 1rem 2.5rem 1.25rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.staircase-layout-grid {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 2.5rem;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+}
+
+.staircase-hud-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  border-right: 1px solid var(--ink);
+  padding-right: 1.75rem;
+}
+
+.hud-kicker {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  opacity: 0.7;
+}
+
+.hud-big-num {
+  font-family: var(--font-serif);
+  font-size: 4.5rem;
+  font-weight: 900;
+  line-height: 0.95;
+  margin: 0.25rem 0;
+}
+
+.hud-elev-badge {
+  display: inline-block;
+  border: 1px solid var(--ink);
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.hud-step-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ladder-rung {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  opacity: 0.35;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ladder-rung.active {
+  opacity: 0.75;
+}
+
+.ladder-rung.current {
+  opacity: 1;
+  font-weight: 700;
+  transform: translateX(4px);
+}
+
+.rung-bar {
+  flex: 1;
+  height: 1.5px;
+  background-color: var(--ink);
+}
+
+.hud-caption {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.65;
+  opacity: 0.78;
+  margin: 0;
+}
+
+.staircase-3d-perspective-viewport {
+  perspective: 1200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  max-height: 78vh;
+}
+
+.staircase-3d-rig {
+  position: relative;
+  width: min(620px, 100%);
+  aspect-ratio: 900 / 940;
+  max-height: 68vh;
+  will-change: transform;
+}
+
+.stairwell-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stairwell-back-svg {
+  z-index: 1;
+}
+
+.stairwell-model-layer {
+  position: absolute;
+  left: 50%;
+  bottom: 9.8%;
+  width: 34%;
+  margin-left: -17%;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.stairwell-cutout-stack {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 254 / 587;
+}
+
+.stairwell-cutout-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.28));
+  user-select: none;
+}
+
+.stairwell-front-svg {
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   FLOOR 03: AUTOMATIC MOTORIZED ELEVATOR ARRIVAL & STUDIO CAB COMPOSITE
+   -------------------------------------------------------------------------- */
+.elevator-auto-chapter {
+  padding-top: 4rem;
+  padding-bottom: 5.5rem;
+}
+
+.elevator-architectural-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 3rem;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+}
+
+.elevator-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.left-shaft-col {
+  align-items: flex-start;
+  max-width: 240px;
+}
+
+.right-call-col {
+  align-items: flex-end;
+}
+
+.shaft-cable-diagram {
+  display: flex;
+  gap: 12px;
+  height: 130px;
+  padding-left: 1rem;
+}
+
+.cable-strand {
+  width: 1.5px;
+  height: 100%;
+  background-color: var(--ink);
+}
+
+.cable-strand.dashed {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--ink) 0px,
+    var(--ink) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+.elevator-portal-assembly {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(420px, 82vw);
+}
+
+.elevator-transom {
+  width: 100%;
+  margin-bottom: -2px;
+  z-index: 4;
+}
+
+.transom-dial-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.elevator-doorway-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 400 / 520;
+  max-height: 600px;
+  border: 3px solid var(--ink);
+  background-color: #161618;
+  overflow: hidden;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.72), 14px 14px 0px var(--ink);
+}
+
+.elevator-cabin-interior {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+/* Zoomed & framed to waist-up architectural crop so ceiling light hits curls & handrail sits behind elbows */
+.elevator-clean-bg-img {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 124%;
+  object-fit: cover;
+  object-position: center 14%;
+  display: block;
+  filter: contrast(1.05) brightness(0.92);
+  z-index: 1;
+}
+
+/* Realistic diffuse ambient occlusion & cast shadow against the brushed steel rear wall */
+.elevator-subject-wall-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -4%;
+  width: 78%;
+  height: 82%;
+  transform: translateX(-48%);
+  background: radial-gradient(ellipse at 52% 48%, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.34) 48%, transparent 74%);
+  filter: blur(16px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Studio-retouched figure cutout anchored flush to bottom doorway sill */
+.elevator-cutout-subject-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: -1.5%;
+  width: 82%;
+  margin-left: -42%;
+  z-index: 3;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.elevator-cutout-subject-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  /* Color-matched contrast & soft warm top-edge rim + realistic depth shadow */
+  filter: contrast(1.04) saturate(0.96) drop-shadow(0 16px 28px rgba(0, 0, 0, 0.65)) drop-shadow(0 -2px 10px rgba(255, 244, 224, 0.14));
+}
+
+/* Subtle overhead warm LED ceiling bloom & doorway side vignette unifying background + cutout */
+.elevator-overhead-lightwrap {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 26% at 50% 4%, rgba(255, 248, 232, 0.24) 0%, transparent 75%),
+    linear-gradient(to right, rgba(8, 8, 10, 0.45) 0%, transparent 14%, transparent 86%, rgba(8, 8, 10, 0.45) 100%),
+    linear-gradient(to top, rgba(8, 8, 10, 0.38) 0%, transparent 18%);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.elevator-seam-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 6px;
+  margin-left: -3px;
+  background: linear-gradient(to bottom, rgba(255, 250, 235, 0.2), #FFFDF5 50%, rgba(255, 250, 235, 0.2));
+  box-shadow: 0 0 22px 6px rgba(255, 248, 225, 0.85);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.elevator-door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.4%;
+  z-index: 3;
+  will-change: transform;
+}
+
+.elevator-door-leaf.left-leaf {
+  left: 0;
+}
+
+.elevator-door-leaf.right-leaf {
+  right: 0;
+}
+
+.door-leaf-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.elevator-sill-plate {
+  width: calc(100% + 24px);
+  border: 2px solid var(--ink);
+  background-color: var(--paper);
+  padding: 6px 12px;
+  text-align: center;
+  margin-top: -2px;
+  z-index: 4;
+}
+
+.sill-caption {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.wall-call-box {
+  border: 2px solid var(--ink);
+  background-color: var(--paper);
+  padding: 1.1rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  box-shadow: 6px 6px 0px var(--ink);
+}
+
+.call-box-screw {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+}
+
+.call-box-label,
+.call-box-sub {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.elevator-call-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.elevator-call-btn:hover,
+.elevator-call-btn.lit {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+/* --------------------------------------------------------------------------
+   FLOOR 04: 3D ORBITAL ARMILLARY SUN & BAGHDAD DUSK HORIZON
+   -------------------------------------------------------------------------- */
+.solar-editorial-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.solar-telemetry-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.solar-kicker {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+}
+
+.solar-display-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(2.4rem, 4.2vw, 3.6rem);
+  font-weight: 900;
+  line-height: 0.96;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.solar-description {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.75;
+  opacity: 0.84;
+  margin: 0;
+}
+
+.solar-metrics-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ink);
+}
+
+.solar-3d-stage {
+  position: relative;
+  border: 2px solid var(--ink);
+  background-color: var(--paper);
+  padding: 1.5rem;
+  box-shadow: 14px 14px 0px var(--ink);
+}
+
+.solar-composite-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.6;
+  max-height: 680px;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background-color: #1A0E0A;
+  perspective: 1000px;
+}
+
+.solar-backdrop-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  z-index: 1;
+  filter: contrast(1.06) saturate(1.12);
+}
+
+.solar-backdrop-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 52% 38%, transparent 25%, rgba(12, 6, 4, 0.42) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Midground 3D Armillary Sphere & Sun positioned directly behind Alaa's head/shoulders */
+.solar-armillary-rig {
+  position: absolute;
+  top: 13%;
+  left: 50%;
+  width: min(420px, 74%);
+  aspect-ratio: 1 / 1;
+  margin-left: calc(min(420px, 74%) / -2);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.solar-core-orb {
+  position: absolute;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF8E6 0%, #FFB13B 48%, #E84A1B 85%, transparent 100%);
+  box-shadow: 0 0 60px 18px rgba(255, 126, 38, 0.65), 0 0 120px 36px rgba(232, 74, 27, 0.35);
+  animation: solar-pulse 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes solar-pulse {
+  0% { transform: scale(0.95); opacity: 0.88; }
+  100% { transform: scale(1.06); opacity: 1; }
+}
+
+.armillary-ring {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 244, 220, 0.82);
+  box-shadow: 0 0 14px rgba(255, 160, 64, 0.35);
+}
+
+.ring-equatorial-3d {
+  inset: 12%;
+  border-style: dashed;
+  animation: orbit-spin-a 18s linear infinite;
+}
+
+.ring-meridian-3d {
+  inset: 18%;
+  border-width: 1.2px;
+  animation: orbit-spin-b 24s linear infinite reverse;
+}
+
+@keyframes orbit-spin-a {
+  0% { transform: rotateX(66deg) rotateY(18deg) rotateZ(0deg); }
+  100% { transform: rotateX(66deg) rotateY(18deg) rotateZ(360deg); }
+}
+
+@keyframes orbit-spin-b {
+  0% { transform: rotateX(-28deg) rotateY(62deg) rotateZ(0deg); }
+  100% { transform: rotateX(-28deg) rotateY(62deg) rotateZ(360deg); }
+}
+
+.solar-astrolabe-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.solar-horizon-grid-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.solar-foreground-cutout-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: -2%;
+  width: 61.8%;
+  margin-left: -30.9%;
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.solar-foreground-cutout {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 -6px 24px rgba(255, 138, 43, 0.42)) drop-shadow(0 18px 32px rgba(0, 0, 0, 0.55));
+}
+
+/* --------------------------------------------------------------------------
+   FLOOR 05: ARCHIVAL MIRROR DIGITALS, OPTICAL LOUPE & BOOKING
+   -------------------------------------------------------------------------- */
+.dossier-studies-grid {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 2.75rem;
+  align-items: start;
+}
+
+.dossier-mirror-card,
+.dossier-macro-card {
+  border: 2px solid var(--ink);
+  background-color: var(--paper);
+  padding: 1.5rem;
+  box-shadow: 12px 12px 0px var(--ink);
+}
+
+.study-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--ink);
+}
+
+.mirror-portal-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4.2;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background-color: #141414;
+}
+
+.mirror-study-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+  display: block;
+}
+
+.mirror-blueprint-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.comp-spec-table {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ink);
+}
+
+.macro-viewfinder-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background-color: #111;
+  cursor: crosshair;
+}
+
+.macro-study-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+  will-change: transform;
+}
+
+.viewfinder-hud-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.optical-focus-reticle {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 3;
+  transition: left 0.08s ease-out, top 0.08s ease-out, transform 0.2s ease;
+}
+
+.optical-focus-reticle.engaged {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+
+.reticle-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: #FFFFFF;
+  border-style: solid;
+  mix-blend-mode: difference;
+}
+.reticle-corner.tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.reticle-corner.tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.reticle-corner.bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.reticle-corner.br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+.reticle-cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  mix-blend-mode: difference;
+}
+
+.reticle-coords {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 4px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #FFFFFF;
+  background-color: rgba(0, 0, 0, 0.72);
+  padding: 2px 5px;
+}
+
+.booking-representation-box {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.booking-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.booking-title {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 900;
+  margin: 0.2rem 0 0 0;
+  letter-spacing: 0.03em;
+}
+
+.booking-arabic-seal {
+  font-family: var(--font-arabic);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.booking-subcopy {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.7;
+  margin: 0;
+  opacity: 0.82;
+}
+
+.booking-cta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 0.35rem;
+}
+
+.booking-cta-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0.95rem 1.15rem;
+  border: 2px solid var(--ink);
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.booking-cta-btn.primary-cta {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.booking-cta-btn.primary-cta:hover {
+  background-color: var(--paper);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.booking-cta-btn.secondary-cta {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.booking-cta-btn.secondary-cta:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+  transform: translateY(-2px);
+}
+
+.cta-platform {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  opacity: 0.78;
+}
+
+.cta-handle {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.footer-inline-links {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.footer-inline-links a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.footer-inline-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Responsive Mobile & Tablet Layout */
+@media (max-width: 960px) {
+  .arch-chapter {
+    padding: 2.5rem 1.25rem 4rem 1.25rem;
+  }
+
+  .chapter-meta-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .casting-stage-grid,
+  .staircase-layout-grid,
+  .elevator-architectural-grid,
+  .solar-editorial-layout,
+  .dossier-studies-grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .casting-marginalia,
+  .casting-marginalia.right-notes {
+    max-width: 100%;
+    justify-self: start;
+    text-align: left;
+  }
+
+  .marginalia-block.align-end {
+    text-align: left;
+  }
+
+  .staircase-hud-panel {
+    border-right: none;
+    border-bottom: 1px solid var(--ink);
+    padding-right: 0;
+    padding-bottom: 1rem;
+  }
+
+  .hud-step-ladder,
+  .left-shaft-col {
+    display: none;
+  }
+
+  .right-call-col {
+    align-items: center;
+  }
+
+  .booking-cta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-line {
+    flex-direction: column;
+    gap: 0.75rem;
+    text-align: center;
+  }
 }
