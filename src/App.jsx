@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import DallahPourSequence from './components/DallahPourSequence';
 import ShumagRollSequence from './components/ShumagRollSequence';
+import VinylPlayerDeck from './components/VinylPlayerDeck';
 import SwordScratchEffect from './components/SwordScratchEffect';
 import CastingFilmSection from './components/CastingFilmSection';
 import StaircaseAscentSection from './components/StaircaseAscentSection';
@@ -11,26 +12,30 @@ import EditorialDossierSection from './components/EditorialDossierSection';
 
 export const MODEL_PROFILE = {
   name: 'ALAA',
+  role: 'COMMERCIAL & ADS',
   location: 'DIYALA, BAQUBAH',
   hometown: 'BAQUBAH',
   province: 'DIYALA, IRAQ',
-  height: '183 CM',
+  height: '180 CM',
+  physique: 'LEAN ATHLETIC',
   eyes: 'HAZEL — GREEN',
-  skinTone: 'WARM OLIVE',
+  skinTone: 'OLIVE',
   hair: 'DARK CURLS',
-  interests: ['ARABIC COFFEE', 'MUSIC & SOUND', 'FITNESS', 'STYLE & HERITAGE'],
-  interestsLine: 'COFFEE · MUSIC · TRAINING · STYLE',
+  interests: ['FASHION', 'MUSIC & SOUND', 'FITNESS', 'HERITAGE'],
+  interestsLine: 'FASHION · MUSIC · TRAINING · HERITAGE',
+  phoneDisplay: '0774 127 2145',
+  phoneHref: 'tel:+9647741272145',
   instagramHandle: '@iqe.8',
   instagramUrl: 'https://www.instagram.com/iqe.8',
   telegramHandle: '@alaawtf',
   telegramUrl: 'https://t.me/alaawtf',
   specs: [
     { label: 'ORIGIN', value: 'DIYALA, BAQUBAH' },
-    { label: 'HEIGHT', value: '183 CM' },
+    { label: 'WORK', value: 'COMMERCIAL · ADS' },
+    { label: 'HEIGHT', value: '180 CM' },
+    { label: 'PHYSIQUE', value: 'LEAN ATHLETIC' },
     { label: 'EYES', value: 'HAZEL — GREEN' },
-    { label: 'SKIN TONE', value: 'WARM OLIVE' },
-    { label: 'HAIR TYPE', value: 'DARK CURLS' },
-    { label: 'INTERESTS', value: 'COFFEE · MUSIC · GYM' },
+    { label: 'SKIN & HAIR', value: 'OLIVE · CURLS' },
   ],
 };
 
@@ -173,8 +178,10 @@ export default function App() {
   const [isHoverWinking, setIsHoverWinking] = useState(false);
   const [isDallahPouring, setIsDallahPouring] = useState(false);
   const [isShumagRolling, setIsShumagRolling] = useState(false);
+  const [isDiskPlaying, setIsDiskPlaying] = useState(false);
   const [theme, setTheme] = useState('default'); // 'default' | 'night' | 'desert'
   const navbarRef = useRef(null);
+  const vinylDeckRef = useRef(null);
 
   // Synchronize unified theme to root and body attributes
   useEffect(() => {
@@ -312,9 +319,13 @@ export default function App() {
                     const transform = ARTIFACT_EDITORIAL_TRANSFORMS[artifact.id] || { rotate: '0deg', translateY: '0px', scale: 1 };
                     
                     const isSword = artifact.id === 1;
-                    const isShmag = artifact.id === 5;
                     const isDallah = artifact.id === 2;
+                    const isRose = artifact.id === 4;
+                    const isShmag = artifact.id === 5;
+                    const isDisk = artifact.id === 6;
                     
+                    const isInteractive = isShmag || isDallah || isDisk;
+
                     const handleInteraction = (e) => {
                       e.stopPropagation();
                       if (isSword) return;
@@ -326,6 +337,15 @@ export default function App() {
                         if (!isDallahPouring && !isShumagRolling) {
                           setIsDallahPouring(true);
                         }
+                      } else if (isDisk) {
+                        vinylDeckRef.current?.toggleFromDisk?.();
+                      }
+                    };
+
+                    const handleKeyDown = (e) => {
+                      if (isInteractive && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        handleInteraction(e);
                       }
                     };
 
@@ -333,16 +353,18 @@ export default function App() {
                       <React.Fragment key={'specimen-' + setIndex + '-' + artifact.id}>
                         {/* THE SPECIMEN PLATE */}
                         <div
-                          className={`specimen-plate-container ${isShmag ? 'interest-shmag' : ''} ${isDallah ? 'interest-dallah' : ''} ${isSword ? 'sword-artifact' : ''}`}
+                          className={`specimen-plate-container ${isShmag ? 'interest-shmag' : ''} ${isDallah ? 'interest-dallah' : ''} ${isSword ? 'sword-artifact' : ''} ${isRose ? 'artifact-rose' : ''} ${isDisk ? `artifact-disk interest-disk ${isDiskPlaying ? 'is-playing' : ''}` : ''}`}
                           onClick={handleInteraction}
-                          role={(isShmag || isDallah) ? 'button' : undefined}
-                          tabIndex={(isShmag || isDallah) ? 0 : undefined}
-                          aria-label={isShmag ? 'Roll Shumag Desert Theme' : isDallah ? 'Pour Dallah Night Theme' : artifact.titleEn}
+                          onKeyDown={handleKeyDown}
+                          role={isInteractive ? 'button' : undefined}
+                          tabIndex={isInteractive ? 0 : undefined}
+                          aria-label={isShmag ? 'Roll Shumag Desert Theme' : isDallah ? 'Pour Dallah Night Theme' : isDisk ? 'Play Radiohead — Let Down' : artifact.titleEn}
+                          title={isDisk ? 'Radiohead — Let Down' : undefined}
                           style={{
                             transform: transform.cssTransform || `translateY(${transform.translateY}) rotate(${transform.rotate}) scale(${transform.scale})`,
                             zIndex: transform.zIndex || 1,
-                            cursor: isSword ? 'default' : (isShmag || isDallah) ? 'pointer' : 'default',
-                            pointerEvents: isSword ? 'none' : (isShmag || isDallah) ? 'auto' : 'none',
+                            cursor: isSword ? 'default' : isInteractive ? 'pointer' : 'default',
+                            pointerEvents: isSword ? 'none' : isInteractive ? 'auto' : 'none',
                           }}
                         >
                           {/* Specimen Artwork Frame */}
@@ -363,10 +385,24 @@ export default function App() {
         </header>
 
         <main className="main-content">
-          {/* CENTERED HERO SECTION - CLEAN & BOLD */}
+          {/* CENTERED HERO SECTION - CLEAN, BOLD & CLIENT-READY */}
           <section className="hero-section" id="hero">
-            <span className="hero-tag">DIYALA · BAQUBAH</span>
+            <div className="hero-availability-pill">
+              <span className="availability-dot" aria-hidden="true" />
+              <span>AVAILABLE FOR BOOKINGS · DIYALA, BAQUBAH</span>
+            </div>
             <h1 className="hero-title">ALAA</h1>
+            <p className="hero-client-sub">
+              COMMERCIAL &amp; BRAND ADS · EDITORIAL MODEL · 180 CM
+            </p>
+            <div className="hero-cta-row">
+              <a href="#dossier-booking" className="hero-cta-btn primary">
+                BOOK FOR A SHOOT
+              </a>
+              <a href={MODEL_PROFILE.phoneHref} className="hero-cta-btn secondary">
+                CALL · {MODEL_PROFILE.phoneDisplay}
+              </a>
+            </div>
           </section>
 
           {/* 01: MOTION */}
@@ -390,6 +426,8 @@ export default function App() {
           <div className="footer-line">
             <span>ALAA · DIYALA, BAQUBAH</span>
             <div className="footer-inline-links">
+              <a href={MODEL_PROFILE.phoneHref}>{MODEL_PROFILE.phoneDisplay}</a>
+              <span>/</span>
               <a href={MODEL_PROFILE.instagramUrl} target="_blank" rel="noopener noreferrer">
                 IG {MODEL_PROFILE.instagramHandle}
               </a>
@@ -417,6 +455,12 @@ export default function App() {
         onComplete={() => setIsShumagRolling(false)}
         currentTheme={theme}
         onThemeChange={(newTheme) => setTheme(newTheme)}
+      />
+
+      {/* VINYL TURNTABLE MINI-DECK -> RADIOHEAD: LET DOWN (REMASTERED) */}
+      <VinylPlayerDeck
+        ref={vinylDeckRef}
+        onPlayingChange={(playing) => setIsDiskPlaying(playing)}
       />
     </div>
   );

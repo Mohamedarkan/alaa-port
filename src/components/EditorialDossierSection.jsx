@@ -105,18 +105,30 @@ export default function EditorialDossierSection({ profile }) {
           <div className="booking-representation-box">
             <div className="booking-header-row">
               <div>
-                <span className="marg-label">INTERESTS — {profile.interestsLine}</span>
-                <h3 className="booking-title">CONTACT</h3>
+                <span className="marg-label">COMMERCIAL ADS · BRAND CAMPAIGNS · LOOKBOOKS</span>
+                <h3 className="booking-title">BOOK ALAA</h3>
               </div>
               <span className="booking-arabic-seal" lang="ar">تَوَاصُل</span>
             </div>
 
-            <div className="booking-cta-grid">
+            <p className="first-person-voice">
+              &ldquo;180 cm, lean athletic build, experienced on commercial sets. Shooting a campaign or ad? Reach out directly.&rdquo;
+            </p>
+
+            <div className="booking-cta-grid three-cols">
+              <a
+                href={profile.phoneHref}
+                className="booking-cta-btn primary-cta"
+              >
+                <span className="cta-platform">PHONE</span>
+                <span className="cta-handle">{profile.phoneDisplay}</span>
+              </a>
+
               <a
                 href={profile.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="booking-cta-btn primary-cta"
+                className="booking-cta-btn secondary-cta"
               >
                 <span className="cta-platform">INSTAGRAM</span>
                 <span className="cta-handle">{profile.instagramHandle} ↗</span>

@@ -1,41 +1,25 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
 const AZIMUTH_TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
 
 export default function SolarMeridianSection({ profile }) {
   const sectionRef = useRef(null);
-  const [pointer, setPointer] = useState({ x: 0, y: 0 });
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start end', 'end start'],
   });
 
-  const sunY = useTransform(scrollYProgress, [0.1, 0.5, 0.9], [65, -18, -55]);
-  const sunRotateZ = useTransform(scrollYProgress, [0, 1], [0, 140]);
-  const ringTiltX = useTransform(scrollYProgress, [0.1, 0.85], [68, 48]);
-  const ringTiltY = useTransform(scrollYProgress, [0.1, 0.85], [-26, 28]);
-  const cutoutY = useTransform(scrollYProgress, [0.1, 0.9], [28, -22]);
-
-  const handlePointerMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    setPointer({ x: nx, y: ny });
-  };
-
-  const handlePointerLeave = () => {
-    setPointer({ x: 0, y: 0 });
-  };
+  // Pure 2D GPU-composited transforms only — zero preserve-3d Z-fighting, zero mousemove React re-renders
+  const sunScrollY = useTransform(scrollYProgress, [0.1, 0.5, 0.9], [28, -4, -24]);
+  const sunRotateZ = useTransform(scrollYProgress, [0, 1], [0, 90]);
 
   return (
     <section
       ref={sectionRef}
       className="arch-chapter solar-meridian-chapter"
       id="solar-meridian"
-      onMouseMove={handlePointerMove}
-      onMouseLeave={handlePointerLeave}
     >
       <div className="chapter-meta-bar">
         <div className="meta-left">
@@ -47,7 +31,6 @@ export default function SolarMeridianSection({ profile }) {
       </div>
 
       <div className="solar-editorial-layout">
-        {/* Simple, Grounded Human Copy */}
         <div className="solar-telemetry-panel">
           <span className="solar-kicker">BAQUBAH · DIYALA</span>
           <h2 className="solar-display-heading">
@@ -56,19 +39,23 @@ export default function SolarMeridianSection({ profile }) {
             HOUR
           </h2>
 
+          <p className="first-person-voice">
+            &ldquo;Hazel-green eyes in the evening light &mdash; raised under Diyala&rsquo;s palm skies.&rdquo;
+          </p>
+
           <div className="solar-metrics-row">
             <div className="solar-metric">
-              <span className="marg-label">HOMETOWN</span>
-              <span className="marg-val">{profile.hometown}</span>
+              <span className="marg-label">EYES</span>
+              <span className="marg-val">{profile.eyes}</span>
             </div>
             <div className="solar-metric">
-              <span className="marg-label">PROVINCE</span>
-              <span className="marg-val">{profile.province}</span>
+              <span className="marg-label">HOME</span>
+              <span className="marg-val">{profile.hometown}</span>
             </div>
           </div>
         </div>
 
-        {/* 3-Layer Composite Stage: Sunset Backdrop -> 3D Armillary Sun -> Alaa Cutout */}
+        {/* Rock-Solid 2D Layered Composite Stage (Zero 3D Z-Clipping / Zero Flicker) */}
         <div className="solar-3d-stage">
           <span className="reg-mark tl">+</span>
           <span className="reg-mark tr">+</span>
@@ -76,90 +63,99 @@ export default function SolarMeridianSection({ profile }) {
           <span className="reg-mark br">+</span>
 
           <div className="solar-composite-viewport">
+            {/* Plane 1: Clean Dusk Sky & Palms */}
             <img
-              src="/lookbook/sunset-horizon.jpg"
-              alt="Sunset sky and palm trees"
+              src="/lookbook/sunset-clean-sky.jpg"
+              alt="Diyala sunset sky and palm trees"
               className="solar-backdrop-img"
               draggable={false}
             />
             <div className="solar-backdrop-vignette" aria-hidden="true" />
 
-            <motion.div
-              className="solar-armillary-rig"
-              style={{ y: sunY }}
-              animate={{
-                x: pointer.x * -18,
-                y: pointer.y * -14,
-              }}
-              transition={{ type: 'spring', stiffness: 90, damping: 18 }}
-              aria-hidden="true"
-            >
-              <div className="solar-core-orb" />
+            {/* Plane 2: Pure 2D Astrolabe Sun Behind Alaa */}
+            <motion.div className="solar-sun-scroll-layer" style={{ y: sunScrollY }} aria-hidden="true">
+              <div className="solar-armillary-rig">
+                <div className="solar-core-orb" />
 
-              <motion.div
-                className="armillary-ring ring-outer-3d"
-                style={{ rotateX: ringTiltX, rotateY: ringTiltY }}
-              />
-              <div className="armillary-ring ring-equatorial-3d" />
-              <div className="armillary-ring ring-meridian-3d" />
+                <motion.svg
+                  className="solar-astrolabe-svg"
+                  viewBox="0 0 500 500"
+                  style={{ rotate: sunRotateZ }}
+                >
+                  <defs>
+                    <radialGradient id="solarCoronaGrad" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="#FFF3D1" stopOpacity="0.92" />
+                      <stop offset="38%" stopColor="#FF8C2B" stopOpacity="0.58" />
+                      <stop offset="72%" stopColor="#D9381E" stopOpacity="0.2" />
+                      <stop offset="100%" stopColor="#D9381E" stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
 
-              <motion.svg
-                className="solar-astrolabe-svg"
-                viewBox="0 0 500 500"
-                style={{ rotate: sunRotateZ }}
-              >
-                <defs>
-                  <radialGradient id="solarCoronaGrad" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#FFF3D1" stopOpacity="0.95" />
-                    <stop offset="38%" stopColor="#FF8C2B" stopOpacity="0.65" />
-                    <stop offset="72%" stopColor="#D9381E" stopOpacity="0.22" />
-                    <stop offset="100%" stopColor="#D9381E" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
+                  <circle cx="250" cy="250" r="145" fill="url(#solarCoronaGrad)" />
 
-                <circle cx="250" cy="250" r="145" fill="url(#solarCoronaGrad)" />
-                <circle cx="250" cy="250" r="222" fill="none" stroke="#FFF4DC" strokeWidth="0.9" opacity="0.72" />
-                <circle cx="250" cy="250" r="190" fill="none" stroke="#FFF4DC" strokeWidth="0.6" strokeDasharray="3 5" opacity="0.6" />
-                <circle cx="250" cy="250" r="112" fill="none" stroke="#FFF4DC" strokeWidth="1.2" opacity="0.85" />
+                  {/* Pure 2D Orbital Ellipses (zero CSS preserve-3d Z-clipping) */}
+                  <ellipse
+                    cx="250"
+                    cy="250"
+                    rx="212"
+                    ry="78"
+                    fill="none"
+                    stroke="#FFF4DC"
+                    strokeWidth="1.2"
+                    opacity="0.72"
+                    transform="rotate(-24 250 250)"
+                  />
+                  <ellipse
+                    cx="250"
+                    cy="250"
+                    rx="196"
+                    ry="66"
+                    fill="none"
+                    stroke="#FFF4DC"
+                    strokeWidth="1"
+                    strokeDasharray="4 6"
+                    opacity="0.62"
+                    transform="rotate(34 250 250)"
+                  />
 
-                {AZIMUTH_TICKS.map((deg) => {
-                  const isMajor = deg % 30 === 0;
-                  const isMedium = deg % 15 === 0;
-                  const r1 = isMajor ? 118 : isMedium ? 178 : 210;
-                  const r2 = isMajor ? 242 : 222;
-                  return (
-                    <line
-                      key={deg}
-                      x1="250"
-                      y1={250 - r1}
-                      x2="250"
-                      y2={250 - r2}
-                      stroke="#FFF6E5"
-                      strokeWidth={isMajor ? '1.3' : '0.65'}
-                      opacity={isMajor ? '0.9' : '0.5'}
-                      transform={`rotate(${deg} 250 250)`}
-                    />
-                  );
-                })}
-              </motion.svg>
+                  <circle cx="250" cy="250" r="222" fill="none" stroke="#FFF4DC" strokeWidth="0.9" opacity="0.7" />
+                  <circle cx="250" cy="250" r="190" fill="none" stroke="#FFF4DC" strokeWidth="0.6" strokeDasharray="3 5" opacity="0.55" />
+                  <circle cx="250" cy="250" r="112" fill="none" stroke="#FFF4DC" strokeWidth="1.2" opacity="0.82" />
+
+                  {AZIMUTH_TICKS.map((deg) => {
+                    const isMajor = deg % 30 === 0;
+                    const isMedium = deg % 15 === 0;
+                    const r1 = isMajor ? 118 : isMedium ? 178 : 210;
+                    const r2 = isMajor ? 242 : 222;
+                    return (
+                      <line
+                        key={deg}
+                        x1="250"
+                        y1={250 - r1}
+                        x2="250"
+                        y2={250 - r2}
+                        stroke="#FFF6E5"
+                        strokeWidth={isMajor ? '1.3' : '0.65'}
+                        opacity={isMajor ? '0.88' : '0.48'}
+                        transform={`rotate(${deg} 250 250)`}
+                      />
+                    );
+                  })}
+                </motion.svg>
+              </div>
             </motion.div>
 
-            <motion.div
-              className="solar-foreground-cutout-wrap"
-              style={{ y: cutoutY }}
-              animate={{
-                x: pointer.x * 10,
-                y: pointer.y * 6,
-              }}
-              transition={{ type: 'spring', stiffness: 120, damping: 20 }}
-            >
-              <img
-                src="/lookbook/alaa-sunset-cutout.png"
-                alt="Alaa at dusk"
-                className="solar-foreground-cutout"
-                draggable={false}
-              />
-            </motion.div>
+            {/* Plane 3: Foreground Cutout — Locked Static on Top Plane (Zero Flicker) */}
+            <div className="solar-cutout-scroll-layer">
+              <div className="solar-foreground-cutout-wrap">
+                <img
+                  src="/lookbook/alaa-sunset-cutout.png"
+                  alt="Alaa at dusk"
+                  className="solar-foreground-cutout"
+                  draggable={false}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>

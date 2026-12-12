@@ -723,9 +723,19 @@ html, body, #root {
   border-radius: 50%;
 }
 
-.interest-shmag, .interest-dallah {
+.interest-shmag, .interest-dallah, .interest-disk {
   cursor: pointer;
   touch-action: manipulation;
+}
+
+.interest-shmag:hover .specimen-art-frame,
+.interest-dallah:hover .specimen-art-frame,
+.interest-disk:hover .specimen-art-frame {
+  transform: scale(1.09);
+}
+
+.artifact-disk.is-playing .specimen-graphic-svg {
+  animation: vinyl-record-spin 3.2s linear infinite;
 }
 
 /* ==========================================================================
@@ -1070,13 +1080,18 @@ body[data-theme="night"] {
   border-bottom: 2px solid rgba(242, 236, 225, 0.65) !important;
 }
 
-/* Invert black-ink emblem & monochrome ribbon icons so they glow in moonlight */
+/* Invert black-ink emblem & monochrome ribbon icons so they glow in moonlight — keep Dallah, Rose & Vinyl Disk natural */
 [data-theme="night"] .avatar-svg {
   filter: invert(0.94) sepia(0.1);
 }
 
-[data-theme="night"] .specimen-plate-container:not(.interest-dallah) .specimen-graphic-svg {
+[data-theme="night"] .specimen-plate-container:not(.interest-dallah):not(.artifact-rose):not(.artifact-disk) .specimen-graphic-svg {
   filter: invert(0.92) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6));
+}
+
+[data-theme="night"] .specimen-plate-container.artifact-rose .specimen-graphic-svg,
+[data-theme="night"] .specimen-plate-container.artifact-disk .specimen-graphic-svg {
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.72));
 }
 
 [data-theme="night"] .casting-monolith-frame,
@@ -1477,7 +1492,14 @@ body[data-theme="desert"] {
   position: relative;
   width: min(620px, 100%);
   aspect-ratio: 900 / 940;
-  max-height: 68vh;
+  max-height: 70vh;
+  will-change: transform;
+}
+
+.staircase-parallax-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
   will-change: transform;
 }
 
@@ -1495,12 +1517,13 @@ body[data-theme="desert"] {
 
 .stairwell-model-layer {
   position: absolute;
-  left: 50%;
-  bottom: 9.8%;
-  width: 34%;
-  margin-left: -17%;
+  left: 51%;
+  bottom: 3.4%;
+  width: 26.2%;
+  margin-left: -13.1%;
   z-index: 2;
   pointer-events: none;
+  transform-origin: 50% 100%;
   will-change: transform;
 }
 
@@ -1508,6 +1531,17 @@ body[data-theme="desert"] {
   position: relative;
   width: 100%;
   aspect-ratio: 254 / 587;
+}
+
+.stairwell-boot-shadow {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: -2.2%;
+  height: 6%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.14) 52%, transparent 78%);
+  filter: blur(4px);
 }
 
 .stairwell-cutout-img {
@@ -1844,7 +1878,7 @@ body[data-theme="desert"] {
   overflow: hidden;
   border: 1px solid var(--ink);
   background-color: #1A0E0A;
-  perspective: 1000px;
+  isolation: isolate;
 }
 
 .solar-backdrop-img {
@@ -1866,19 +1900,25 @@ body[data-theme="desert"] {
   pointer-events: none;
 }
 
-/* Midground 3D Armillary Sphere & Sun positioned directly behind Alaa's head/shoulders */
-.solar-armillary-rig {
+/* Pure 2D composite layer behind Alaa's cutout — zero preserve-3d Z-clipping or repaint flicker */
+.solar-sun-scroll-layer {
   position: absolute;
-  top: 13%;
-  left: 50%;
-  width: min(420px, 74%);
-  aspect-ratio: 1 / 1;
-  margin-left: calc(min(420px, 74%) / -2);
+  top: 10%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
   z-index: 3;
+  pointer-events: none;
+}
+
+.solar-armillary-rig {
+  position: relative;
+  width: min(410px, 74%);
+  aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  transform-style: preserve-3d;
   pointer-events: none;
 }
 
@@ -1888,8 +1928,7 @@ body[data-theme="desert"] {
   height: 34%;
   border-radius: 50%;
   background: radial-gradient(circle, #FFF8E6 0%, #FFB13B 48%, #E84A1B 85%, transparent 100%);
-  box-shadow: 0 0 60px 18px rgba(255, 126, 38, 0.65), 0 0 120px 36px rgba(232, 74, 27, 0.35);
-  animation: solar-pulse 4.5s ease-in-out infinite alternate;
+  box-shadow: 0 0 56px 16px rgba(255, 126, 38, 0.6), 0 0 100px 30px rgba(232, 74, 27, 0.3);
 }
 
 @keyframes solar-pulse {
@@ -1942,22 +1981,55 @@ body[data-theme="desert"] {
   pointer-events: none;
 }
 
-.solar-foreground-cutout-wrap {
+.solar-cutout-scroll-layer {
   position: absolute;
-  left: 50%;
-  bottom: -2%;
-  width: 61.8%;
-  margin-left: -30.9%;
-  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  z-index: 10;
   pointer-events: none;
-  will-change: transform;
+}
+
+.solar-foreground-cutout-wrap {
+  height: 82%;
+  width: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* First-person direct voice spread across sections */
+.first-person-voice {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.booking-cta-grid.three-cols {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 960px) {
+  .booking-cta-grid.three-cols {
+    grid-template-columns: 1fr;
+  }
 }
 
 .solar-foreground-cutout {
-  width: 100%;
-  height: auto;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
   display: block;
-  filter: drop-shadow(0 -6px 24px rgba(255, 138, 43, 0.42)) drop-shadow(0 18px 32px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
 }
 
 /* --------------------------------------------------------------------------
@@ -2272,4 +2344,511 @@ body[data-theme="desert"] {
     gap: 0.75rem;
     text-align: center;
   }
+
+  .vinyl-player-deck {
+    right: 1rem;
+    left: 1rem;
+    bottom: 1rem;
+    width: auto;
+  }
+}
+
+/* ==========================================================================
+   VINYL TURNTABLE MINI-DECK (RADIOHEAD — LET DOWN)
+   ========================================================================== */
+@keyframes vinyl-record-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vinyl-eq-bounce {
+  0%, 100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* 200x200 host satisfies YouTube IFrame API dimensions while remaining completely off-screen */
+.vinyl-yt-acoustic-chamber {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 200px;
+  height: 200px;
+  clip-path: inset(100%);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vinyl-player-deck {
+  position: fixed;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  width: 320px;
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 8px 8px 0px var(--ink);
+  padding: 0.85rem 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  z-index: 940;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 22px, 0);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.vinyl-player-deck.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+[data-theme="night"] .vinyl-player-deck {
+  background-color: rgba(11, 16, 30, 0.92);
+  backdrop-filter: blur(12px);
+  box-shadow: 8px 8px 0px rgba(212, 175, 106, 0.28);
+}
+
+[data-theme="desert"] .vinyl-player-deck {
+  background-color: rgba(246, 232, 212, 0.94);
+  backdrop-filter: blur(10px);
+  box-shadow: 8px 8px 0px rgba(43, 21, 10, 0.82);
+}
+
+.vinyl-platter-box {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.vinyl-deck-disc {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  display: block;
+  border-radius: 50%;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28));
+}
+
+.vinyl-deck-disc.is-spinning {
+  animation: vinyl-record-spin 2.6s linear infinite;
+}
+
+.vinyl-tonearm-svg {
+  position: absolute;
+  top: -2px;
+  right: -5px;
+  width: 30px;
+  height: 44px;
+  pointer-events: none;
+  transform-origin: 77% 15%;
+  transform: rotate(-14deg);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vinyl-tonearm-svg.engaged {
+  transform: rotate(10deg);
+}
+
+.vinyl-track-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vinyl-status-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vinyl-status-kicker {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  opacity: 0.72;
+}
+
+.vinyl-eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 9px;
+}
+
+.vinyl-eq-bars i {
+  display: block;
+  width: 2px;
+  height: 9px;
+  background-color: var(--ink);
+  transform-origin: bottom;
+  animation: vinyl-eq-bounce 0.72s ease-in-out infinite;
+}
+
+.vinyl-eq-bars i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.vinyl-eq-bars i:nth-child(3) {
+  animation-delay: 0.34s;
+}
+
+.vinyl-song-title {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vinyl-song-artist {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  opacity: 0.78;
+}
+
+.vinyl-groove-bar {
+  margin-top: 5px;
+  width: 100%;
+  height: 4px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+}
+
+.vinyl-groove-fill {
+  height: 100%;
+  background-color: var(--ink);
+  transition: width 0.25s linear;
+}
+
+.vinyl-yt-fallback-link {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.vinyl-deck-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.vinyl-ctrl-btn {
+  width: 27px;
+  height: 27px;
+  border: 1.5px solid var(--ink);
+  background-color: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.vinyl-ctrl-btn:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+
+/* ==========================================================================
+   MOBILE PASS (≤ 768px) — thumb-friendly, iOS-safe viewport units
+   ========================================================================== */
+@media (max-width: 768px) {
+  :root {
+    --nav-avatar-left: calc(1.5rem + 27.5px);
+  }
+
+  .hero-title {
+    font-size: clamp(4.5rem, 30vw, 9rem);
+  }
+
+  .hero-section {
+    margin-bottom: 3rem;
+    padding: 0 1rem;
+  }
+
+  .main-content {
+    padding-top: 2rem;
+  }
+
+  .arch-chapter {
+    padding: 2.5rem 1.25rem 3.5rem;
+  }
+
+  .chapter-meta-bar {
+    margin-bottom: 1.5rem;
+    font-size: 9.5px;
+  }
+
+  /* Navbar ribbon: tighter spacing, bigger tap targets */
+  .strip-viewport {
+    left: 84px;
+  }
+
+  .specimen-plate-container {
+    margin: 0 9vw;
+    padding: 10px;
+  }
+
+  .specimen-graphic-svg,
+  .specimen-graphic-img {
+    height: 48px;
+  }
+
+  /* Sticky stairwell: svh avoids iOS URL-bar jumps, HUD stacks above visual */
+  .staircase-scroll-track {
+    height: 200svh;
+  }
+
+  .staircase-sticky-stage {
+    height: calc(100svh - 85px);
+    padding: 0.75rem 1rem;
+  }
+
+  .staircase-layout-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 0.75rem;
+  }
+
+  .staircase-hud-panel {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    border-right: none;
+    border-bottom: 1px solid var(--ink);
+    padding: 0 0 0.6rem;
+  }
+
+  .staircase-hud-panel .hud-big-num {
+    font-size: 2.6rem;
+  }
+
+  .staircase-hud-panel .first-person-voice {
+    flex: 1 1 60%;
+    font-size: 0.85rem;
+    margin: 0;
+  }
+
+  .staircase-hud-panel .marginalia-block {
+    display: none;
+  }
+
+  .staircase-3d-perspective-viewport {
+    max-height: none;
+    min-height: 0;
+  }
+
+  .staircase-3d-rig {
+    width: min(92vw, 60svh);
+    max-height: 62svh;
+  }
+
+  /* Elevator: single column, interests below doors */
+  .elevator-architectural-grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    justify-items: center;
+  }
+
+  .left-shaft-col {
+    display: flex;
+    order: 3;
+    max-width: 100%;
+    align-items: center;
+    text-align: center;
+  }
+
+  .elevator-portal-assembly {
+    width: min(88vw, 400px);
+    order: 1;
+  }
+
+  .right-call-col {
+    order: 2;
+    align-items: center;
+  }
+
+  .elevator-doorway-frame {
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.72), 8px 8px 0px var(--ink);
+  }
+
+  /* Cards & casting: lighter offsets so nothing overflows the viewport */
+  .casting-monolith-frame {
+    width: min(360px, 88vw);
+    padding: 1.25rem 1rem;
+    box-shadow: 8px 8px 0px var(--ink);
+  }
+
+  .dossier-mirror-card,
+  .dossier-macro-card {
+    padding: 1rem;
+    box-shadow: 8px 8px 0px var(--ink);
+  }
+
+  .solar-3d-stage {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.9rem;
+    box-shadow: 8px 8px 0px var(--ink);
+  }
+
+  .solar-composite-viewport {
+    aspect-ratio: 4 / 4.8;
+    max-height: 70svh;
+  }
+
+  .solar-armillary-rig {
+    width: min(300px, 78%);
+  }
+
+  .solar-foreground-cutout-wrap {
+    height: 80%;
+    width: auto;
+  }
+
+  .hero-cta-row {
+    flex-direction: column;
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .hero-cta-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Vinyl deck: full-width dock respecting iPhone home indicator */
+  .vinyl-player-deck {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    width: auto;
+    box-shadow: 5px 5px 0px var(--ink);
+  }
+}
+
+/* Touch devices: kill hover-scale stickiness after taps */
+@media (hover: none) {
+  .interest-shmag:hover .specimen-art-frame,
+  .interest-dallah:hover .specimen-art-frame,
+  .interest-disk:hover .specimen-art-frame {
+    transform: none;
+  }
+
+  .strip-motion-track:hover {
+    animation-play-state: running;
+  }
+}
+
+/* ==========================================================================
+   CLIENT-READY HERO AVAILABILITY & BOOKING CTAS
+   ========================================================================== */
+.hero-availability-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid var(--ink);
+  padding: 0.4rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+}
+
+.availability-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #16A34A;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+  flex-shrink: 0;
+}
+
+.hero-client-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.82;
+  margin: 1.5rem 0 1.75rem;
+}
+
+.hero-cta-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.hero-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.85rem 1.5rem;
+  border: 2px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.hero-cta-btn.primary {
+  background-color: var(--ink);
+  color: var(--paper);
+  box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.18);
+}
+
+.hero-cta-btn.primary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0px rgba(0, 0, 0, 0.24);
+}
+
+.hero-cta-btn.secondary {
+  background-color: transparent;
+  color: var(--ink);
+}
+
+.hero-cta-btn.secondary:hover {
+  background-color: var(--ink);
+  color: var(--paper);
 }

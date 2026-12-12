@@ -43,15 +43,14 @@ export default function CastingFilmSection({ profile }) {
       </div>
 
       <div className="casting-stage-grid">
-        {/* Left Simple Human Info */}
+        {/* Left First-Person Intro */}
         <div className="casting-marginalia left-notes">
+          <p className="first-person-voice">
+            &ldquo;I&rsquo;m Alaa &mdash; from Baqubah, Diyala. I film brand ads and commercial campaigns.&rdquo;
+          </p>
           <div className="marginalia-block">
             <span className="marg-label">BASED IN</span>
             <span className="marg-val">{profile.location}</span>
-          </div>
-          <div className="marginalia-block">
-            <span className="marg-label">HEIGHT</span>
-            <span className="marg-val">{profile.height}</span>
           </div>
         </div>
 
@@ -97,12 +96,12 @@ export default function CastingFilmSection({ profile }) {
         {/* Right Simple Human Info */}
         <div className="casting-marginalia right-notes">
           <div className="marginalia-block align-end">
-            <span className="marg-label">EYES</span>
-            <span className="marg-val">{profile.eyes}</span>
+            <span className="marg-label">WORK</span>
+            <span className="marg-val">{profile.role}</span>
           </div>
           <div className="marginalia-block align-end">
-            <span className="marg-label">HAIR</span>
-            <span className="marg-val">{profile.hair}</span>
+            <span className="marg-label">HEIGHT</span>
+            <span className="marg-val">{profile.height}</span>
           </div>
         </div>
       </div>

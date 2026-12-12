@@ -1,56 +1,80 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { motion, useInView } from 'framer-motion';
 
 const FLOORS = ['04', '03', '02', '01', 'G'];
 const DIAL_ANGLES = [-64, -32, 0, 32, 64];
 
 export default function ElevatorRevealSection({ profile }) {
-  const sectionRef = useRef(null);
-  const isInView = useInView(sectionRef, { amount: 0.38 });
+  const doorwayRef = useRef(null);
+  const isInView = useInView(doorwayRef, { amount: 0.18 });
 
   const [stage, setStage] = useState('closed');
   const [floorIdx, setFloorIdx] = useState(0);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
-  const hasAutoPlayedRef = useRef(false);
 
-  const runArrivalSequence = () => {
-    setStage('arriving');
+  const hasAutoPlayedRef = useRef(false);
+  const stageRef = useRef('closed');
+  const timersRef = useRef([]);
+
+  const updateStage = useCallback((nextStage) => {
+    stageRef.current = nextStage;
+    setStage(nextStage);
+  }, []);
+
+  const clearSequenceTimers = useCallback(() => {
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current = [];
+  }, []);
+
+  const runArrivalSequence = useCallback(() => {
+    clearSequenceTimers();
+    updateStage('arriving');
     setFloorIdx(0);
 
-    const t1 = setTimeout(() => setFloorIdx(1), 120);
-    const t2 = setTimeout(() => setFloorIdx(2), 240);
-    const t3 = setTimeout(() => setFloorIdx(3), 360);
-    const t4 = setTimeout(() => {
-      setFloorIdx(4);
-      setStage('seam');
-    }, 480);
-    const t5 = setTimeout(() => {
-      setStage('open');
-    }, 680);
+    timersRef.current = [
+      setTimeout(() => setFloorIdx(1), 110),
+      setTimeout(() => setFloorIdx(2), 220),
+      setTimeout(() => setFloorIdx(3), 330),
+      setTimeout(() => {
+        setFloorIdx(4);
+        updateStage('seam');
+      }, 440),
+      setTimeout(() => {
+        updateStage('open');
+      }, 620),
+    ];
+  }, [clearSequenceTimers, updateStage]);
 
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-      clearTimeout(t4);
-      clearTimeout(t5);
-    };
-  };
-
+  // Trigger automatically once doorway enters viewport — never cancel mid-scroll when isInView flickers
   useEffect(() => {
     if (isInView && !hasAutoPlayedRef.current) {
       hasAutoPlayedRef.current = true;
-      return runArrivalSequence();
+      runArrivalSequence();
     }
-  }, [isInView]);
+  }, [isInView, runArrivalSequence]);
 
+  // Unmount-only cleanup (StrictMode-safe: resets hasAutoPlayedRef if simulated unmount happened before opening)
+  useEffect(() => {
+    return () => {
+      clearSequenceTimers();
+      if (stageRef.current !== 'open') {
+        hasAutoPlayedRef.current = false;
+      }
+    };
+  }, [clearSequenceTimers]);
+
+  // Works reliably from ANY state (never deadlocks if clicked mid-arrival)
   const handleCallButton = () => {
-    if (stage === 'open') {
-      setStage('closed');
-      setTimeout(() => {
-        runArrivalSequence();
-      }, 950);
-    } else if (stage === 'closed') {
+    hasAutoPlayedRef.current = true;
+    clearSequenceTimers();
+    if (stageRef.current === 'open') {
+      updateStage('closed');
+      timersRef.current = [
+        setTimeout(() => {
+          runArrivalSequence();
+        }, 880),
+      ];
+    } else {
       runArrivalSequence();
     }
   };
@@ -71,7 +95,6 @@ export default function ElevatorRevealSection({ profile }) {
 
   return (
     <section
-      ref={sectionRef}
       className="arch-chapter elevator-auto-chapter"
       id="elevator-shaft"
       onMouseMove={handleMouseMove}
@@ -87,13 +110,11 @@ export default function ElevatorRevealSection({ profile }) {
       </div>
 
       <div className="elevator-architectural-grid">
-        {/* Left Column: Alaa's Real Interests (Simple & Clean) */}
+        {/* Left Column: Alaa's Real Interests */}
         <div className="elevator-side-col left-shaft-col">
-          <div className="shaft-cable-diagram" aria-hidden="true">
-            <div className="cable-strand" />
-            <div className="cable-strand dashed" />
-            <div className="cable-strand" />
-          </div>
+          <p className="first-person-voice">
+            &ldquo;Off camera, I keep it simple: fashion, music, training, and heritage.&rdquo;
+          </p>
           <div className="elevator-spec-card">
             <span className="marg-label">INTERESTS</span>
             <div className="interests-clean-list">
@@ -137,7 +158,7 @@ export default function ElevatorRevealSection({ profile }) {
 
               <motion.g
                 animate={{ rotate: DIAL_ANGLES[floorIdx] }}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 style={{ originX: '210px', originY: '74px' }}
               >
                 <line x1="210" y1="74" x2="210" y2="26" stroke="var(--ink)" strokeWidth="2" />
@@ -154,14 +175,19 @@ export default function ElevatorRevealSection({ profile }) {
             </svg>
           </div>
 
-          <div className="elevator-doorway-frame">
+          <div
+            ref={doorwayRef}
+            className="elevator-doorway-frame"
+            onClick={!isOpen ? handleCallButton : undefined}
+            style={{ cursor: !isOpen ? 'pointer' : 'default' }}
+          >
             <motion.div
               className="elevator-cabin-interior"
               animate={{
                 scale: isOpen ? 1.0 : 1.06,
                 opacity: isOpen || isSeam ? 1 : 0.7,
               }}
-              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
             >
               <motion.img
                 src="/lookbook/elevator-clean-bg.jpg"
@@ -202,16 +228,16 @@ export default function ElevatorRevealSection({ profile }) {
                 opacity: isSeam ? 1 : 0,
                 scaleY: isSeam ? 1 : 0.2,
               }}
-              transition={{ duration: 0.22 }}
+              transition={{ duration: 0.2 }}
               aria-hidden="true"
             />
 
-            {/* Clean Minimalist Sliding Doors — Zero Clutter Labels */}
+            {/* Sliding Doors */}
             <motion.div
               className="elevator-door-leaf left-leaf"
               initial={{ x: '0%' }}
               animate={{ x: isOpen ? '-102%' : '0%' }}
-              transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.08, ease: [0.22, 1, 0.36, 1] }}
             >
               <svg className="door-leaf-svg" viewBox="0 0 220 560" preserveAspectRatio="none">
                 <rect x="0" y="0" width="220" height="560" fill="var(--paper)" stroke="var(--ink)" strokeWidth="2" />
@@ -227,7 +253,7 @@ export default function ElevatorRevealSection({ profile }) {
               className="elevator-door-leaf right-leaf"
               initial={{ x: '0%' }}
               animate={{ x: isOpen ? '102%' : '0%' }}
-              transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.08, ease: [0.22, 1, 0.36, 1] }}
             >
               <svg className="door-leaf-svg" viewBox="0 0 220 560" preserveAspectRatio="none">
                 <rect x="0" y="0" width="220" height="560" fill="var(--paper)" stroke="var(--ink)" strokeWidth="2" />
