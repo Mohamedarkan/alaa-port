@@ -63,10 +63,10 @@ export default function SolarMeridianSection({ profile }) {
           <span className="reg-mark br">+</span>
 
           <div className="solar-composite-viewport">
-            {/* Plane 1: Clean Dusk Sky & Palms */}
+            {/* Plane 1: Original Dusk Photograph */}
             <img
-              src="/lookbook/sunset-clean-sky.jpg"
-              alt="Diyala sunset sky and palm trees"
+              src="/lookbook/sunset-horizon.jpg"
+              alt="Alaa at golden hour under Diyala palm skies"
               className="solar-backdrop-img"
               draggable={false}
             />
